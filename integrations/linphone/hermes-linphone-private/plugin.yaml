@@ -1,0 +1,8 @@
+name: linphone_private
+label: Linphone Private
+kind: platform
+version: 0.1.0
+description: Verified owner-only Linphone direct and group chat
+optional_env:
+  LINPHONE_PRIVATE_ALLOWED_USERS:
+    description: The single enrolled owner SIP identity

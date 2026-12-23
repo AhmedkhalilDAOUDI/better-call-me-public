@@ -1,0 +1,38 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.sqlite*
+*.p8
+*.p12
+*.mobileprovision
+.DS_Store
+DerivedData/
+xcuserdata/
+
+# Local-only voice or account artifacts
+*.wav
+*.aiff
+*.raw
+*.ogg
+*.p8
+*.pem
+*.dmg
+*.mobileprovision
+*.keychain-db
+private-runtime/
+sip_voice/duplex
+sip_voice/greeting
+sip_voice/loopback
+sip_voice/transcribe-local
+
+# Explicitly track the fake settings template
+!.env.example
+
+# Private per-machine inference configuration
+rtx.env
+
+sip_voice/chat_bridge
