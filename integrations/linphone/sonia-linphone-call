@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""A local, single-recipient Linphone dialer for the Sonia profile."""
+import argparse
+import configparser
+import fcntl
+import os
+from pathlib import Path
+import re
+import subprocess
+import time
+
+HOME = Path.home()
+APP = HOME / "Applications/Linphone.app"
+CONFIG = HOME / "Library/Preferences/linphone/linphonerc"
+STATE = HOME / ".hermes/profiles/sonia/state/sonia-linphone-call.lock"
+CALLER = "sip:caller@example.invalid"
+RECIPIENT = "recipient@sip.linphone.org"
+DESIGNATED = 'anchor apple generic and identifier "com.belledonnecommunications.linphone" and certificate leaf[subject.OU] = "Z2V957B3D6"'
+
+def preflight():
+    config = configparser.ConfigParser(interpolation=None, strict=False)
+    if not config.read(CONFIG):
+        raise RuntimeError("Linphone account configuration not found.")
+    default_proxy = config.getint("sip", "default_proxy", fallback=-1)
+    enabled = [s for s in config.sections()
+               if re.fullmatch(r"proxy_\d+", s)
+               and config.get(s, "reg_sendregister", fallback="0") == "1"]
+    section = f"proxy_{default_proxy}"
+    identity = config.get(section, "reg_identity", fallback="").strip()
+    match = re.fullmatch(r'(?:[^<]*<)?(sip:[^<>;\s]+)(?:>)?', identity)
+    if enabled != [section] or not match or match[1].lower() != CALLER:
+        raise RuntimeError("Sonia must be the only enabled Linphone account and the default on this Mac.")
+    verification = subprocess.run(
+        ["/usr/bin/codesign", "--verify", "--strict", "-R", "=" + DESIGNATED, str(APP)],
+        capture_output=True, timeout=12)
+    if verification.returncode:
+        raise RuntimeError("The expected signed Linphone app could not be verified.")
+
+def dispatch():
+    with STATE.open("a+", encoding="ascii") as marker:
+        fcntl.flock(marker, fcntl.LOCK_EX)
+        marker.seek(0)
+        previous = marker.read().strip()
+        if previous and not previous.isdigit():
+            raise RuntimeError("Call guard state is invalid; no call was sent.")
+        now = int(time.time())
+        if previous and now - int(previous) < 120:
+            raise RuntimeError("A call was attempted in the last two minutes. No second call was sent.")
+        marker.seek(0)
+        marker.truncate()
+        marker.write(str(now))
+        marker.flush()
+        os.fsync(marker.fileno())
+        address = f"sip-linphone:{RECIPIENT}?linphone-action=call"
+        result = subprocess.run(
+            ["/usr/bin/open", "-a", str(APP), address], capture_output=True, timeout=12)
+        if result.returncode:
+            raise RuntimeError("macOS did not confirm the handoff to Linphone. Do not retry automatically.")
+    print("One call was handed off to Linphone. Ringing and answer are not confirmed.")
+
+def main():
+    os.umask(0o077)
+    p = argparse.ArgumentParser(description=__doc__)
+    mode = p.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--check", action="store_true", help="Verify setup without dialing.")
+    mode.add_argument("--call-now", action="store_true", help="Request a single call to the configured iPhone.")
+    args = p.parse_args()
+    try:
+        preflight()
+        if args.check:
+            print("Ready: verified Linphone and Sonia's sole enabled caller profile. No call placed.")
+        else:
+            dispatch()
+    except RuntimeError as exc:
+        p.exit(1, f"{exc}\n")
+    except (OSError, ValueError, configparser.Error, subprocess.TimeoutExpired):
+        p.exit(1, "Linphone could not be verified or reached. No automatic retry.\n")
+
+if __name__ == "__main__":
+    main()

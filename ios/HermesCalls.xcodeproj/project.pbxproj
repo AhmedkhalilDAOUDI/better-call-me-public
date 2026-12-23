@@ -1,0 +1,28 @@
+// !$*UTF8*$!
+{
+ archiveVersion = 1;
+ classes = {};
+ objectVersion = 56;
+ objects = {
+  A00000000000000000000001 = {isa = PBXProject; attributes = {LastUpgradeCheck = 1600; TargetAttributes = {A00000000000000000000002 = {CreatedOnToolsVersion = 16.0; SystemCapabilities = {com.apple.Push = {enabled = 1;}; com.apple.BackgroundModes = {enabled = 1;};};};};}; buildConfigurationList = A0000000000000000000000C; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base); mainGroup = A00000000000000000000003; productRefGroup = A00000000000000000000004; projectDirPath = ""; projectRoot = ""; targets = (A00000000000000000000002);};
+  A00000000000000000000002 = {isa = PBXNativeTarget; buildConfigurationList = A0000000000000000000000D; buildPhases = (A00000000000000000000005, A00000000000000000000006, A00000000000000000000007); buildRules = (); dependencies = (); name = HermesCalls; productName = HermesCalls; productReference = A00000000000000000000008; productType = "com.apple.product-type.application";};
+  A00000000000000000000003 = {isa = PBXGroup; children = (A00000000000000000000009, A00000000000000000000004); sourceTree = "<group>";};
+  A00000000000000000000004 = {isa = PBXGroup; children = (A00000000000000000000008); name = Products; sourceTree = "<group>";};
+  A00000000000000000000005 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A0000000000000000000000B); runOnlyForDeploymentPostprocessing = 0;};
+  A00000000000000000000006 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;};
+  A00000000000000000000007 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;};
+  A00000000000000000000008 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HermesCalls.app; sourceTree = BUILT_PRODUCTS_DIR;};
+  A00000000000000000000009 = {isa = PBXGroup; children = (A0000000000000000000000A, A00000000000000000000012, A00000000000000000000013); path = HermesCalls; sourceTree = "<group>";};
+  A0000000000000000000000A = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HermesCalls.swift; sourceTree = "<group>";};
+  A0000000000000000000000B = {isa = PBXBuildFile; fileRef = A0000000000000000000000A;};
+  A0000000000000000000000C = {isa = XCConfigurationList; buildConfigurations = (A0000000000000000000000E, A0000000000000000000000F); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
+  A0000000000000000000000D = {isa = XCConfigurationList; buildConfigurations = (A00000000000000000000010, A00000000000000000000011); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
+  A0000000000000000000000E = {isa = XCBuildConfiguration; buildSettings = {SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 16.0; SWIFT_VERSION = 5.0; ENABLE_TESTABILITY = YES; SWIFT_OPTIMIZATION_LEVEL = "-Onone";}; name = Debug;};
+  A0000000000000000000000F = {isa = XCBuildConfiguration; buildSettings = {SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 16.0; SWIFT_VERSION = 5.0; SWIFT_COMPILATION_MODE = wholemodule;}; name = Release;};
+  A00000000000000000000010 = {isa = XCBuildConfiguration; buildSettings = { APS_ENVIRONMENT = development; "CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = HermesCalls/HermesCalls.entitlements; CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = HermesCalls/Info.plist; PRODUCT_BUNDLE_IDENTIFIER = com.hermes.calls; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; TARGETED_DEVICE_FAMILY = 1; }; name = Debug;};
+  A00000000000000000000011 = {isa = XCBuildConfiguration; buildSettings = { APS_ENVIRONMENT = production; "CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = HermesCalls/HermesCalls.entitlements; CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = HermesCalls/Info.plist; PRODUCT_BUNDLE_IDENTIFIER = com.hermes.calls; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; TARGETED_DEVICE_FAMILY = 1; }; name = Release;};
+  A00000000000000000000012 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>";};
+  A00000000000000000000013 = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = HermesCalls.entitlements; sourceTree = "<group>";};
+ };
+ rootObject = A00000000000000000000001;
+}

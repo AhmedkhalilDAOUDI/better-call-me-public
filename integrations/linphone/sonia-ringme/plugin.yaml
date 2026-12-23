@@ -1,0 +1,7 @@
+name: sonia-ringme
+label: Sonia Ring Me
+kind: standalone
+version: 1.0.0
+description: Owner-only private Telegram command for a single fixed Linphone destination.
+provides_tools: []
+provides_hooks: []

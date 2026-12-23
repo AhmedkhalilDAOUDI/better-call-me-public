@@ -1,0 +1,8 @@
+*
+!server
+!server/**
+!live
+!live/**
+**/__pycache__
+**/*.pyc
+**/test_*.py

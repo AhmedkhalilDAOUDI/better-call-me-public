@@ -1,0 +1,4 @@
+{$HERMES_CALLS_HOST} {
+    encode zstd gzip
+    reverse_proxy calls:8877
+}

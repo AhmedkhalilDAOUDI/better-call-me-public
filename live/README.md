@@ -1,0 +1,19 @@
+# Hermes Calls live voice
+
+The companion opens the HTTPS page `/voice/<call-id>#token=<voice-token>`. The page removes the fragment before requesting permission and only asks for the microphone after a tap. Messages to WKWebView use the `hermesCall` bridge: `ready`, `connected`, `ended`, and `error`. Native teardown may call `window.hermesEndCall()`.
+
+No live vendor requests occur by default. To enable direct voice, set `HERMES_CALLS_LIVE_ENABLED=1` and configure a dedicated project `OPENAI_API_KEY` on the Mac (not in the client or source code). Optional model and voice overrides are `HERMES_CALLS_LIVE_MODEL` (default `gpt-live-1.1`) and `HERMES_CALLS_LIVE_VOICE` (default `marin`).
+
+For delegation, create a **separate Hermes gateway/profile** on loopback with no shell, computer, write, messaging, purchasing, financial or other external-action tools, and no third-party credentials. Enforce that on the gateway. Only then configure `HERMES_CALLS_HERMES_READONLY=1`, `HERMES_CALLS_HERMES_BASE_URL` (for example `http://127.0.0.1:8070`), `HERMES_CALLS_HERMES_TOKEN`, and optionally `HERMES_CALLS_HERMES_MODEL` (default `hermes`). The read-only flag is an operator assertion, not an application sandbox; do not aim it at your existing fully privileged agent. The app discloses that audio is processed by OpenAI and short transcript excerpts are relayed to the configured Hermes profile. The upstream services may have their own retention policies. The relay stores no raw call audio or transcript on disk; per-call delegation output is held temporarily in process for deduplication.
+
+Default limits: `HERMES_CALLS_LIVE_MAX_ACTIVE=1`, `HERMES_CALLS_LIVE_MAX_SECONDS=600`, `HERMES_CALLS_LIVE_MAX_STARTS_PER_HOUR=6`, and `HERMES_CALLS_LIVE_MAX_DELEGATIONS=8`. Use one ASGI worker; caps and replay records reset after restart. The browser closes the connection at its time limit; the bridge expires at the server too, but the Mac cannot forcibly disconnect a modified client talking directly to OpenAI. These are local pilot controls, not a bill guarantee or provider-side quota. Review your vendor's usage and project restrictions before enabling. No retries are sent automatically, including after an ambiguous upstream failure.
+
+Run the mocked tests from the repository root: `python -m unittest live.test_routes -v` and `node --check live/voice.js`. The tests do not use live services, real credentials, a microphone or an iPhone. A live WebRTC call and iOS acceptance still need a device smoke test.
+
+## Native iPhone transport
+
+The native client uses authenticated `wss://<host>/v1/voice/<call-id>/socket` with `Authorization: Bearer <voice-token>`. It waits for the JSON `ready` event, then exchanges raw mono PCM16 little-endian at 24 kHz in binary WebSocket messages (up to 200 ms of microphone data per frame). There is no WAV header. The client handles `clear` by dropping pending playback, and `ended` or `error` by releasing audio resources. It can send `{"type":"end"}` before disconnecting.
+
+The Mac opens and owns the provider socket, checks call authorization before connecting and every second thereafter, and closes the upstream on end, revocation, or the time cap. Hourly starts, the per-call replay record, and active call caps are shared with WebRTC. Because the primary GPT-Live WebSocket doesn't document a dedicated interruption/VAD message, local playback clearing uses new user transcript segments as a best-effort signal. It isn't exact transport-level barge-in. The direct WebRTC browser path remains available for manual browser use only.
+
+Dependencies: `websockets>=15,<17`; choose Uvicorn's WebSocket backend explicitly with `--ws websockets --ws-max-size 32768`. Run `python -m unittest live.test_socket live.test_routes server.test_calls -v` for the full mocked backend suite. See the [GPT-Live primary WebSocket contract](https://developers.openai.com/api/reference/resources/live/primary-websocket).

@@ -1,0 +1,42 @@
+services:
+  calls:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    env_file:
+      - ../.env
+    environment:
+      HERMES_CALLS_DB: /data/calls.sqlite
+      APNS_KEY_PATH: /run/secrets/apns.p8
+    volumes:
+      - calls-data:/data
+      - type: bind
+        source: ${HERMES_APNS_FILE:?Set HERMES_APNS_FILE to the local private key path}
+        target: /run/secrets/apns.p8
+        read_only: true
+        bind:
+          create_host_path: false
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8877/health', timeout=3).close()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  https:
+    image: caddy:2-alpine
+    depends_on:
+      - calls
+    environment:
+      HERMES_CALLS_HOST: ${HERMES_CALLS_HOST:?Set HERMES_CALLS_HOST to your public DNS name}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - tls-data:/data
+      - tls-config:/config
+    restart: unless-stopped
+volumes:
+  calls-data:
+  tls-data:
+  tls-config:
